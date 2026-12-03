@@ -116,6 +116,10 @@ it('bootstraps a private production environment once on the VPS', function (): v
     $contents = file_get_contents($path);
     $env = parse_ini_string($contents, scanner_mode: INI_SCANNER_RAW);
     expect(fileperms($path) & 0777)->toBe(0600)
+        ->and(fileperms($this->site.'/releases') & 0001)->toBe(0001)
+        ->and(fileperms($this->site.'/current') & 0001)->toBe(0001)
+        ->and(fileperms($this->site.'/current/public/build/manifest.json') & 0004)->toBe(0004)
+        ->and(fileperms($this->site.'/current/artisan') & 0004)->toBe(0)
         ->and(realpath($this->site.'/current/.env'))->toBe($path)
         ->and($env)->toMatchArray(['APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'APP_URL' => 'https://example.test', 'DB_CONNECTION' => 'mysql', 'SESSION_DRIVER' => 'file', 'CMS_THEME' => 'db-cyber', 'CMS_MODULES' => 'blog'])
         ->and($env['APP_KEY'])->toMatch('/^base64:[A-Za-z0-9+\/]{43}=$/')

@@ -105,6 +105,11 @@ if (!is_string($key) || strlen($key) !== 32 || value($env, "APP_MAINTENANCE_DRIV
 }
 ' "$app_dir/.env"
 mkdir -p "$app_dir/storage/app/public" "$app_dir/storage/framework/cache/data" "$app_dir/storage/framework/sessions" "$app_dir/storage/framework/views" "$app_dir/storage/logs" "$release_dir/bootstrap/cache"
+# El servidor de estáticos puede usar otro grupo que PHP. Solo necesita
+# atravesar los directorios padre y leer los contenidos destinados a la web.
+chmod a+x "$app_dir/releases" "$release_dir" "$app_dir/storage" "$app_dir/storage/app"
+chmod a+rx "$app_dir/uploads" "$app_dir/storage/app/public"
+chmod -R a+rX "$release_dir/public"
 ln -s "$app_dir/.env" "$release_dir/.env"
 rm -rf "$release_dir/storage" "$release_dir/public/uploads" "$release_dir/public/storage"
 ln -s "$app_dir/storage" "$release_dir/storage"
