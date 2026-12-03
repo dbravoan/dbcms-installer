@@ -18,6 +18,8 @@ git clone -q --no-local "$tmp/site" "$tmp/checkout"
 cd "$tmp/checkout"
 php tools/verify-composer-origins.php
 composer install --prefer-dist --no-interaction
+cp .env.example .env
+php artisan key:generate
 php artisan test tests/Feature/CmsIntegrationTest.php
 GITHUB_SHA=$(git rev-parse HEAD) bash .github/scripts/build.sh "$tmp/application.tar.gz"
 test -f vendor/site/example/composer.json
