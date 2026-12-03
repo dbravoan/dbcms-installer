@@ -17,6 +17,14 @@ final class SymfonyProcessRunner implements ProcessRunner
             if ($command[0] === 'composer') {
                 throw $this->composerFailure($command, $process->getErrorOutput()."\n".$process->getOutput(), $message);
             }
+            if (($command[1] ?? '') === dirname(__DIR__).'/stubs/application/tools/verify-composer-origins.php') {
+                $lines = explode("\n", trim($process->getErrorOutput()));
+                foreach ($lines as $line) {
+                    if (str_starts_with($line, 'dbCMS: ')) {
+                        throw new ProcessFailure($line);
+                    }
+                }
+            }
             throw new ProcessFailure($message);
         }
 

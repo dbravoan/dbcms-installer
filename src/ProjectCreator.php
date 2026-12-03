@@ -113,6 +113,7 @@ final class ProjectCreator
             }
             throw $error;
         }
+        $this->runner->run([PHP_BINARY, dirname(__DIR__).'/stubs/application/tools/verify-composer-origins.php'], $directory);
     }
 
     /** @return array{theme: string, admin_theme: string, modules: list<string>, blocks: list<string>}|array{required_theme_package: string} */

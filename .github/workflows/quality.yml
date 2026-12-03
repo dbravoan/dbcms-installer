@@ -29,6 +29,8 @@ jobs:
           docker compose -p installer-quality run --rm -T tools composer check
           docker compose -p installer-quality run --rm -T tools composer test
           docker compose -p installer-quality run --rm -T tools composer test:dist
+      - name: Crear y reconstruir una web desde Packagist
+        run: docker compose -p installer-quality run --rm -T tools bash tooling/test-public.sh
       - name: Remove disposable services
         if: always()
         run: docker compose -p installer-quality down --volumes --remove-orphans

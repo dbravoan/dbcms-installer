@@ -126,6 +126,10 @@ Sustituye `CMS_INSTALL_TOKEN` en el `.env` de esa web. Abre `/install` e
 introduce el código nuevo. Si el aprovisionamiento ya terminó, retoma en
 `/install/admin` para configurar el sitio y crear la cuenta administradora.
 
+### Origen de las dependencias
+
+Los paquetes oficiales de dbCMS se instalan desde Packagist. Comprueba el lock con `php tools/verify-composer-origins.php` desde la raíz de la web. Las personalizaciones pertenecen a la aplicación. Un módulo propio puede usar una ruta Composer relativa dentro del repositorio si se versionan todos sus archivos y se configura `options.symlink` a `false` para el despliegue. Antes de publicar, prueba `composer install` y la compilación desde un checkout limpio.
+
 ## Seleccionar paquetes
 
 `--theme`, `--admin-theme`, `--module`, `--block-package` y `--package` aceptan

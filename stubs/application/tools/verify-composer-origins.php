@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace DbCms\Distribution;
+
+/** Check the locked download and its fallback against the same published release. */
+function verifyComposerOrigins(array $lock, string $root, callable $publishedVersions): void
+{
+    if (! isset($lock['packages']) || ! is_array($lock['packages'])) {
+        throw new \RuntimeException('composer.lock no contiene un listado de paquetes.');
+    }
+
+    foreach (array_merge($lock['packages'], $lock['packages-dev'] ?? []) as $package) {
+        $name = $package['name'];
+        if (! preg_match('~^[a-z0-9_.-]+/[a-z0-9_.-]+$~D', $name)) {
+            throw new \RuntimeException('Nombre de paquete inválido en composer.lock.');
+        }
+        $official = str_starts_with($name, 'dbravoan/dbcms-');
+        $dist = $package['dist'] ?? [];
+        if (($dist['type'] ?? '') === 'path') {
+            if ($official) {
+                throw new \RuntimeException("$name procede de un repositorio path. Instala la versión publicada en Packagist.");
+            }
+            $url = $dist['url'] ?? '';
+            $resolved = realpath($root.'/'.$url);
+            if ($url === '' || str_starts_with($url, '/') || str_contains($url, ':') || str_contains($url, '\\')
+                || $resolved === false || ! str_starts_with($resolved, $root.DIRECTORY_SEPARATOR) || ! is_file($resolved.'/composer.json')) {
+                throw new \RuntimeException("$name necesita un módulo versionado dentro del proyecto con una ruta relativa.");
+            }
+
+            continue;
+        }
+        if (! $official) {
+            continue;
+        }
+
+        $version = $package['version'];
+        $published = $publishedVersions($name)[$version] ?? null;
+        if ($published === null) {
+            throw new \RuntimeException("$name $version no figura en Packagist.");
+        }
+        foreach (['source', 'dist'] as $origin) {
+            foreach (['type', 'url', 'reference'] as $field) {
+                $expected = $published[$origin][$field] ?? null;
+                if (! is_string($expected) || $expected === '' || ($package[$origin][$field] ?? null) !== $expected) {
+                    throw new \RuntimeException("$name $version tiene $origin.$field distinto del publicado en Packagist.");
+                }
+            }
+        }
+    }
+}
+
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    try {
+        $root = getcwd();
+        $lock = json_decode(file_get_contents($root.'/composer.lock'), true, flags: JSON_THROW_ON_ERROR);
+        verifyComposerOrigins($lock, $root, static function (string $name): array {
+            $context = stream_context_create(['http' => ['timeout' => 20, 'user_agent' => 'dbCMS Installer']]);
+            $json = @file_get_contents("https://packagist.org/packages/$name.json", false, $context);
+            if ($json === false) {
+                throw new \RuntimeException("No se pudo consultar $name en Packagist.");
+            }
+
+            return json_decode($json, true, flags: JSON_THROW_ON_ERROR)['package']['versions'];
+        });
+    } catch (\Throwable $error) {
+        fwrite(STDERR, 'dbCMS: '.$error->getMessage().PHP_EOL);
+        exit(1);
+    }
+}

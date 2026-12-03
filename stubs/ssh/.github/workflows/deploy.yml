@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verificar el origen de las dependencias
+        run: php tools/verify-composer-origins.php
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/deploy-cache

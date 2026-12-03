@@ -18,6 +18,10 @@ El asistente completa aquí la identidad del sitio.
 
 Consulta `composer.lock` para conocer las versiones de los paquetes y `.env.example` para ver la selección inicial. En una instalación configurada, el panel muestra los módulos activos y la configuración del entorno determina la URL y la ruta de acceso.
 
+### Origen de las dependencias
+
+Los paquetes oficiales de dbCMS se instalan desde Packagist. Comprueba el lock con `php tools/verify-composer-origins.php` desde la raíz de la web. Las personalizaciones pertenecen a la aplicación. Un módulo propio puede usar una ruta Composer relativa dentro del repositorio si se versionan todos sus archivos y se configura `options.symlink` a `false` para el despliegue. Antes de publicar, prueba `composer install` y la compilación desde un checkout limpio.
+
 ## Primer arranque
 
 `dbcms new` prepara la aplicación, instala las dependencias y compila los recursos. Arranca el entorno desde este directorio.

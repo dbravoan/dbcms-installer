@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Comprueba en Packagist el origen de los paquetes oficiales al crear la web y antes del despliegue SSH.
+
 ## 0.2.1
 
 - Guía de instalación actualizada para crear webs con PHP local o con Docker y Sail.
