@@ -30,4 +30,7 @@ it('accepts a project-owned relative package and rejects an external path', func
     $package['dist']['url'] = '../elsewhere';
     expect(fn () => verifyComposerOrigins(['packages' => [$package]], $root, fn () => []))
         ->toThrow(RuntimeException::class, 'site/example');
+    $package['dist'] = ['type' => 'zip', 'url' => 'file:///outside/package.zip'];
+    expect(fn () => verifyComposerOrigins(['packages' => [$package]], $root, fn () => []))
+        ->toThrow(RuntimeException::class, 'origen dist local');
 });
