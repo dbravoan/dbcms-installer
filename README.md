@@ -54,7 +54,7 @@ Installer para obtener su entorno `tools`. Dentro del contenedor se ejecutan
 PHP, Composer y Node durante la creación de la web. [Laravel Sail](https://laravel.com/framework/docs/sail)
 
 ```bash
-git clone --branch v0.2.3 --depth 1 https://github.com/dbravoan/dbcms-installer.git
+git clone --branch v0.2.4 --depth 1 https://github.com/dbravoan/dbcms-installer.git
 cd dbcms-installer
 docker compose build tools
 docker compose run --rm -T --user "$(id -u):$(id -g)" -e HOME=/tmp \

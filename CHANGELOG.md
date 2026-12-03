@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- Comprueba versiones y referencias contra el mismo índice de distribución que utiliza Composer para reconocer tags recién publicados.
+
 ## 0.2.3
 
 - La guía de Docker selecciona el Installer que verifica el origen de los paquetes. Los repositorios de terceros conservan sus protocolos remotos.

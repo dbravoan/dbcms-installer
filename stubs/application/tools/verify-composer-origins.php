@@ -48,7 +48,7 @@ function verifyComposerOrigins(array $lock, string $root, callable $publishedVer
         }
 
         $version = $package['version'];
-        $published = $publishedVersions($name)[$version] ?? null;
+        $published = $publishedVersions($name, $version)[$version] ?? null;
         if ($published === null) {
             throw new \RuntimeException("$name $version no figura en Packagist.");
         }
@@ -67,14 +67,26 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     try {
         $root = getcwd();
         $lock = json_decode(file_get_contents($root.'/composer.lock'), true, flags: JSON_THROW_ON_ERROR);
-        verifyComposerOrigins($lock, $root, static function (string $name): array {
+        verifyComposerOrigins($lock, $root, static function (string $name, string $version): array {
+            $suffix = str_starts_with($version, 'dev-') || str_ends_with($version, '-dev') ? '~dev' : '';
             $context = stream_context_create(['http' => ['timeout' => 20, 'user_agent' => 'dbCMS Installer']]);
-            $json = @file_get_contents("https://packagist.org/packages/$name.json", false, $context);
+            $json = @file_get_contents("https://repo.packagist.org/p2/{$name}{$suffix}.json", false, $context);
             if ($json === false) {
                 throw new \RuntimeException("No se pudo consultar $name en Packagist.");
             }
 
-            return json_decode($json, true, flags: JSON_THROW_ON_ERROR)['package']['versions'];
+            $metadata = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+            $previous = [];
+            foreach ($metadata['packages'][$name] as $entry) {
+                // In Composer 2 metadata, omitted fields inherit the preceding release's value.
+                $package = ($metadata['minified'] ?? null) === 'composer/2.0' ? array_replace($previous, $entry) : $entry;
+                $previous = array_filter($package, static fn ($value) => $value !== '__unset');
+                if ($previous['version'] === $version) {
+                    return [$version => $previous];
+                }
+            }
+
+            return [];
         });
     } catch (\Throwable $error) {
         fwrite(STDERR, 'dbCMS: '.$error->getMessage().PHP_EOL);
