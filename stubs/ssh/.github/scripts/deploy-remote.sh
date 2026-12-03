@@ -191,8 +191,10 @@ if [[ $installed == true ]]; then
   "$php_binary" artisan up
   maintenance_started=false
 else
-  status=$(curl --silent --show-error --connect-timeout 5 --max-time 15 --output /dev/null --write-out '%{http_code}' "$base_url/install")
-  [[ $status == 200 ]] || fail 'El instalador no responde HTTP 200.'
+  installer=$(curl --silent --show-error --location --max-redirs 1 --proto-redir '=https' --connect-timeout 5 --max-time 15 \
+    --output /dev/null --write-out '%{http_code} %{url_effective}' "$base_url/install")
+  [[ $installer == "200 $base_url/install" || $installer == "200 $base_url/install/access" ]] ||
+    fail 'No se pudo abrir el asistente de instalación.'
 fi
 # Proteger release activa y anterior; solo borrar directorios con identidad conocida.
 retained=1

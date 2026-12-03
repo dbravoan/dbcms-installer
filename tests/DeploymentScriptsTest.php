@@ -39,7 +39,8 @@ url=${!#}
 case "$url" in
   */dbcms-docroot-*.txt) if [[ ${EXPOSE_ROOT:-0} == 1 ]]; then cat "$TEST_SITE/${url##*/}"; fi ;;
   */_deployment/health*) printf '%s\n200' "${WRONG_IDENTITY:-$TEST_SHA}" ;;
-  */up|*/install) printf 200 ;;
+  */install) printf '200 %s' "${INSTALL_DESTINATION:-$url/access}" ;;
+  */up) printf 200 ;;
 esac
 BASH);
     file_put_contents($this->root.'/bin/sleep', "#!/usr/bin/env bash\nexit 0\n");
@@ -145,6 +146,13 @@ it('requires the original environment when an installed site loses its configura
     expect($result->isSuccessful())->toBeFalse()
         ->and($result->getErrorOutput())->toContain('Restaura el .env original')
         ->and(file_exists($this->site.'/.env'))->toBeFalse();
+});
+
+it('rejects a redirect away from the installation wizard', function (): void {
+    ($this->pack)();
+    $result = runDeployment($this, ['INSTALL_DESTINATION' => 'https://example.test/admin/login']);
+    expect($result->isSuccessful())->toBeFalse()
+        ->and($result->getErrorOutput())->toContain('asistente de instalación');
 });
 
 it('updates an installed application in maintenance and keeps its data and previous code', function (): void {
