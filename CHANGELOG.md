@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- La guía de Docker selecciona el Installer que verifica el origen de los paquetes. Los repositorios de terceros conservan sus protocolos remotos.
+
 ## 0.2.2
 
 - Comprueba en Packagist el origen de los paquetes oficiales al crear la web y antes del despliegue SSH.

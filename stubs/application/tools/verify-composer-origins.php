@@ -34,7 +34,12 @@ function verifyComposerOrigins(array $lock, string $root, callable $publishedVer
         if (! $official) {
             foreach (['source', 'dist'] as $origin) {
                 $url = $package[$origin]['url'] ?? null;
-                if ($url !== null && ! preg_match('~^(?:(?:https?|ssh|git|svn|svn\+ssh|sftp|ftp)://|[\w.-]+@[\w.-]+:)~i', $url)) {
+                if ($url === null) {
+                    continue;
+                }
+                $remoteUrl = preg_match('~^[a-z][a-z0-9+.-]*://~i', $url) && ! str_starts_with(strtolower($url), 'file:');
+                $sshUrl = preg_match('~^(?:[\w.-]+@)?[\w.-]{2,}:[^/].+~', $url) && ! str_starts_with(strtolower($url), 'file:');
+                if (! $remoteUrl && ! $sshUrl) {
                     throw new \RuntimeException("$name usa un origen $origin local. Versiona el módulo con una ruta relativa del proyecto.");
                 }
             }
