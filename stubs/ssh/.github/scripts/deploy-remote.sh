@@ -19,26 +19,32 @@ base_url=${base_url%/}
 [[ -z $fpm_service || $fpm_service =~ ^[a-zA-Z0-9][a-zA-Z0-9_.@-]*$ ]] || fail 'Servicio FPM inválido.'
 [[ $artifact =~ ^/tmp/dbcms-upload\.[a-zA-Z0-9]+/application.tar.gz$ && -f $artifact && ! -L $artifact ]] || fail 'Artefacto inválido.'
 [[ -d $app_dir && ! -L $app_dir && $(realpath "$app_dir") == "$app_dir" ]] || fail 'Prepara un VPS_DIR canónico y propiedad del usuario.'
-[[ -f $app_dir/.env && ! -L $app_dir/.env ]] || fail 'Provisiona VPS_DIR/.env antes de desplegar.'
 [[ ! -L $app_dir/deployment.lock && ! -L $app_dir/deployment-recovery-required ]] || fail 'Lock inválido.'
 exec 9> "$app_dir/deployment.lock"
 flock -n 9 || fail 'Otro despliegue tiene el bloqueo.'
 [[ ! -e $app_dir/deployment-recovery-required ]] || fail 'Revisa el fallo anterior antes de retirar deployment-recovery-required.'
-# Las variables del bloque siguiente pertenecen a PHP, no al shell.
-# shellcheck disable=SC2016
-"$php_binary" -r '
-if (PHP_VERSION_ID < 80400) {fwrite(STDERR, "PHP 8.4 o superior requerido.\n"); exit(1);}
-$env = file_get_contents($argv[1]);
-function value(string $env, string $key): string {
-    preg_match("/^".preg_quote($key, "/")."\\s*=\\s*[\"\x27]?([^\"\x27\\r\\n]*)/m", $env, $m);
-    return trim($m[1] ?? "");
-}
-$key = value($env, "APP_KEY");
-$key = str_starts_with($key, "base64:") ? base64_decode(substr($key, 7), true) : $key;
-if (!is_string($key) || strlen($key) !== 32 || value($env, "APP_MAINTENANCE_DRIVER") !== "file" || value($env, "APP_ENV") !== "production" || value($env, "APP_DEBUG") !== "false") {
-    fwrite(STDERR, "Exige APP_KEY válida, APP_ENV=production, APP_DEBUG=false y APP_MAINTENANCE_DRIVER=file.\n"); exit(1);
-}
-' "$app_dir/.env"
+[[ ! -L $app_dir/.env && ( ! -e $app_dir/.env || -f $app_dir/.env ) ]] || fail 'El .env persistente debe ser un archivo normal.'
+# Algunos paneles crean directorios vacíos al configurar current/public.
+if [[ -d $app_dir/current/public && ! -L $app_dir/current && ! -L $app_dir/current/public && ! -e $app_dir/storage/installed && ! -L $app_dir/storage/installed ]]; then
+  [[ $(find "$app_dir/current" -mindepth 1 ! -path "$app_dir/current/public" -print -quit) == '' ]] ||
+    fail 'current contiene archivos del servidor. Revisa la raíz pública antes de desplegar.'
+  rmdir -- "$app_dir/current/public" "$app_dir/current"
+fi
+if [[ ! -f $app_dir/.env ]]; then
+  [[ ! -e $app_dir/current && ! -L $app_dir/current && ! -e $app_dir/storage/installed && ! -L $app_dir/storage/installed ]] ||
+    fail 'Restaura el .env original de la instalación antes de desplegar.'
+  # Comprueba con un archivo público inocuo que el dominio no sirve la raíz privada.
+  (
+    probe=$(mktemp "$app_dir/dbcms-docroot-XXXXXXXXXXXX.txt")
+    trap 'rm -f -- "$probe"' EXIT
+    name=${probe##*/}
+    printf '%s' "$name" > "$probe"
+    chmod 644 "$probe"
+    response=$(curl --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 15 "$base_url/$name") ||
+      fail 'No se pudo comprobar la raíz pública por HTTPS.'
+    [[ $response != "$name" ]] || fail 'El dominio publica VPS_DIR. Configura la raíz pública en VPS_DIR/current/public.'
+  )
+fi
 for path in releases storage uploads; do
   [[ ! -L $app_dir/$path ]] || fail "No se admiten enlaces en $path."
   mkdir -p "$app_dir/$path"
@@ -62,6 +68,42 @@ rmdir "$(dirname "$artifact")"
 for path in .env storage public/uploads public/storage bootstrap/cache; do
   [[ ! -L $release_dir/$path ]] || fail "Enlace inesperado en artefacto: $path"
 done
+[[ ! -e $release_dir/.env ]] || fail 'El artefacto contiene un .env privado.'
+if [[ ! -f $app_dir/.env ]]; then
+  # El enlace publica el archivo completo sin reemplazar una configuración existente.
+  (
+    umask 077
+    tmp=$(mktemp "$app_dir/.env.XXXXXXXXXX")
+    trap 'rm -f -- "$tmp"' EXIT
+    # shellcheck disable=SC2016
+    "$php_binary" -r '
+if (PHP_VERSION_ID < 80400) {fwrite(STDERR, "PHP 8.4 o superior requerido.\n"); exit(1);}
+$composition = file_get_contents($argv[1]);
+if ($composition === false || !preg_match("/\ACMS_THEME=[a-zA-Z0-9_,-]*\nCMS_BRAND=[a-zA-Z0-9_,-]*\nCMS_MODULES=[a-zA-Z0-9_,-]*\nCMS_BLOCK_PACKAGES=[a-zA-Z0-9_,-]*\n\z/", $composition)) {
+    fwrite(STDERR, "Composición de despliegue inválida.\n"); exit(1);
+}
+echo "APP_NAME=dbCMS\nAPP_ENV=production\nAPP_DEBUG=false\nAPP_MAINTENANCE_DRIVER=file\nAPP_URL=", $argv[2], "\n";
+echo "APP_KEY=base64:", base64_encode(random_bytes(32)), "\nCMS_INSTALL_TOKEN=", bin2hex(random_bytes(32)), "\n";
+echo "DB_CONNECTION=mysql\nSESSION_DRIVER=file\nSESSION_ENCRYPT=true\nCACHE_STORE=file\nQUEUE_CONNECTION=sync\n", $composition;
+' "$release_dir/DEPLOYMENT_COMPOSITION" "$base_url" > "$tmp"
+    ln -T -- "$tmp" "$app_dir/.env"
+  )
+fi
+# Las variables del bloque siguiente pertenecen a PHP, no al shell.
+# shellcheck disable=SC2016
+"$php_binary" -r '
+if (PHP_VERSION_ID < 80400) {fwrite(STDERR, "PHP 8.4 o superior requerido.\n"); exit(1);}
+$env = file_get_contents($argv[1]);
+function value(string $env, string $key): string {
+    preg_match("/^".preg_quote($key, "/")."\\s*=\\s*[\"\x27]?([^\"\x27\\r\\n]*)/m", $env, $m);
+    return trim($m[1] ?? "");
+}
+$key = value($env, "APP_KEY");
+$key = str_starts_with($key, "base64:") ? base64_decode(substr($key, 7), true) : $key;
+if (!is_string($key) || strlen($key) !== 32 || value($env, "APP_MAINTENANCE_DRIVER") !== "file" || value($env, "APP_ENV") !== "production" || value($env, "APP_DEBUG") !== "false") {
+    fwrite(STDERR, "Exige APP_KEY válida, APP_ENV=production, APP_DEBUG=false y APP_MAINTENANCE_DRIVER=file.\n"); exit(1);
+}
+' "$app_dir/.env"
 mkdir -p "$app_dir/storage/app/public" "$app_dir/storage/framework/cache/data" "$app_dir/storage/framework/sessions" "$app_dir/storage/framework/views" "$app_dir/storage/logs" "$release_dir/bootstrap/cache"
 ln -s "$app_dir/.env" "$release_dir/.env"
 rm -rf "$release_dir/storage" "$release_dir/public/uploads" "$release_dir/public/storage"

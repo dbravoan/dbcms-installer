@@ -54,7 +54,7 @@ Installer para obtener su entorno `tools`. Dentro del contenedor se ejecutan
 PHP, Composer y Node durante la creación de la web. [Laravel Sail](https://laravel.com/framework/docs/sail)
 
 ```bash
-git clone --branch v0.2.4 --depth 1 https://github.com/dbravoan/dbcms-installer.git
+git clone --branch v0.2.5 --depth 1 https://github.com/dbravoan/dbcms-installer.git
 cd dbcms-installer
 docker compose build tools
 docker compose run --rm -T --user "$(id -u):$(id -g)" -e HOME=/tmp \
@@ -290,8 +290,8 @@ scripts para construir una release y desplegarla por SSH. Configura los
 secretos del entorno `production` y activa `DEPLOY_ENABLED=true` según la guía
 `docs/DEPLOYMENT.md` de la web generada. Si vas a gestionar el despliegue de otra
 forma, usa `--deploy=none` al crear la web.
-Antes del primer acceso por HTTPS a `/install`, prepara el código de instalación
-en el servidor. [Variables de la primera instalación](docs/DEPLOYMENT.md#preparar-el-vps)
+En el primer despliegue, consulta por SSH el código generado en `VPS_DIR/.env`
+para abrir `/install`. [Variables de la primera instalación](docs/DEPLOYMENT.md#preparar-el-vps)
 
 ## Fallos y archivos existentes
 

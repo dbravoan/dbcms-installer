@@ -19,6 +19,7 @@ beforeEach(function (): void {
     file_put_contents($this->source.'/vendor/autoload.php', '<?php');
     file_put_contents($this->source.'/public/build/manifest.json', '{}');
     file_put_contents($this->source.'/DEPLOYMENT_ID', $this->sha."\n");
+    file_put_contents($this->source.'/DEPLOYMENT_COMPOSITION', "CMS_THEME=db-cyber\nCMS_BRAND=dbcms\nCMS_MODULES=blog\nCMS_BLOCK_PACKAGES=\n");
     file_put_contents($this->site.'/.env', 'APP_KEY=base64:'.base64_encode(str_repeat('x', 32))."\nAPP_ENV=production\nAPP_DEBUG=false\nAPP_MAINTENANCE_DRIVER=file\nCACHE_STORE=file\nSESSION_DRIVER=file\nQUEUE_CONNECTION=sync\n");
     $php = <<<'BASH'
 #!/usr/bin/env bash
@@ -36,6 +37,7 @@ BASH;
 set -euo pipefail
 url=${!#}
 case "$url" in
+  */dbcms-docroot-*.txt) if [[ ${EXPOSE_ROOT:-0} == 1 ]]; then cat "$TEST_SITE/${url##*/}"; fi ;;
   */_deployment/health*) printf '%s\n200' "${WRONG_IDENTITY:-$TEST_SHA}" ;;
   */up|*/install) printf 200 ;;
 esac
@@ -100,6 +102,49 @@ it('prepares a first installation without database commands and preserves server
         ->and(file_get_contents($this->site.'/.env'))->toBe($before)
         ->and(file_get_contents($this->root.'/commands'))->not->toMatch('/migrate|cms:install|cms:access:sync|:cache/')
         ->and(file_exists($this->site.'/deployment-recovery-required'))->toBeFalse();
+});
+
+it('bootstraps a private production environment once on the VPS', function (): void {
+    mkdir($this->site.'/current/public', 0755, true);
+    unlink($this->site.'/.env');
+    ($this->pack)();
+    $result = runDeployment($this);
+    expect($result->isSuccessful())->toBeTrue($result->getErrorOutput());
+
+    $path = $this->site.'/.env';
+    $contents = file_get_contents($path);
+    $env = parse_ini_string($contents, scanner_mode: INI_SCANNER_RAW);
+    expect(fileperms($path) & 0777)->toBe(0600)
+        ->and(realpath($this->site.'/current/.env'))->toBe($path)
+        ->and($env)->toMatchArray(['APP_ENV' => 'production', 'APP_DEBUG' => 'false', 'APP_URL' => 'https://example.test', 'DB_CONNECTION' => 'mysql', 'SESSION_DRIVER' => 'file', 'CMS_THEME' => 'db-cyber', 'CMS_MODULES' => 'blog'])
+        ->and($env['APP_KEY'])->toMatch('/^base64:[A-Za-z0-9+\/]{43}=$/')
+        ->and($env['CMS_INSTALL_TOKEN'])->toMatch('/^[a-f0-9]{64}$/')
+        ->and($result->getOutput().$result->getErrorOutput())->not->toContain($env['APP_KEY'], $env['CMS_INSTALL_TOKEN']);
+    $this->release = 'release-'.$this->sha.'-2-1';
+    ($this->pack)();
+    expect(runDeployment($this)->isSuccessful())->toBeTrue()
+        ->and(file_get_contents($path))->toBe($contents);
+});
+
+it('stops before unpacking when the domain serves the private application root', function (): void {
+    unlink($this->site.'/.env');
+    ($this->pack)();
+    $result = runDeployment($this, ['EXPOSE_ROOT' => '1']);
+    expect($result->isSuccessful())->toBeFalse()
+        ->and($result->getErrorOutput())->toContain('current/public')
+        ->and(glob($this->site.'/dbcms-docroot-*'))->toBe([])
+        ->and(file_exists($this->site.'/.env'))->toBeFalse()
+        ->and(file_exists($this->site.'/releases'))->toBeFalse();
+});
+
+it('requires the original environment when an installed site loses its configuration', function (): void {
+    installPreviousDeployment($this);
+    unlink($this->site.'/.env');
+    ($this->pack)();
+    $result = runDeployment($this);
+    expect($result->isSuccessful())->toBeFalse()
+        ->and($result->getErrorOutput())->toContain('Restaura el .env original')
+        ->and(file_exists($this->site.'/.env'))->toBeFalse();
 });
 
 it('updates an installed application in maintenance and keeps its data and previous code', function (): void {
@@ -193,6 +238,8 @@ it('builds only locked source and public composition without packaging persisten
 
     expect($result->isSuccessful())->toBeTrue($result->getErrorOutput());
     $entries = (new Process(['tar', '-tzf', $this->artifact]))->mustRun()->getOutput();
+    $composition = (new Process(['tar', '-xOzf', $this->artifact, './DEPLOYMENT_COMPOSITION']))->mustRun()->getOutput();
+    expect($composition)->toBe(file_get_contents($this->source.'/.env.example'));
     expect($entries)->toContain('composer.lock', 'package-lock.json', 'DEPLOYMENT_ID')
         ->not->toMatch('~\.env|oauth-private\.key|\./storage/|bootstrap/cache/config\.php~')
         ->and(file_get_contents($this->root.'/commands'))->toContain('install --no-dev --no-scripts', 'ci --include=dev', 'run build:db-minimal:client_area')

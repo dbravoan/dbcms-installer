@@ -35,17 +35,20 @@ location ~ ^/build/assets/.*\.(css|js|mjs|woff2?|ttf|otf|svg|png|jpe?g|gif|webp|
 No añadas esa cabecera a HTML, API ni respuestas con credenciales. En desarrollo,
 `php artisan serve` y Sail usan el `server.php` preparado por `cms:setup`.
 
-Prepara `.env` fuera de Git, partiendo de `.env.example`, que conserva los temas,
-módulos y bloques elegidos. Configura `APP_ENV=production`, `APP_DEBUG=false`,
-`APP_MAINTENANCE_DRIVER=file` y la URL HTTPS. El archivo debe ser privado (`0600`)
-y legible por PHP y los workers. En una instalación nueva, genera la `APP_KEY`
-una sola vez. Genera también un código con
-`php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` y guárdalo como
-`CMS_INSTALL_TOKEN` en el `.env` del servidor antes de abrir `/install`.
+En el primer despliegue a un VPS limpio, el script crea `VPS_DIR/.env` con
+permisos `0600`, la URL HTTPS de `DEPLOY_URL`, una `APP_KEY` y un
+`CMS_INSTALL_TOKEN` aleatorios. Copia la selección pública de temas, módulos y
+bloques de la compilación. Arranca en producción con depuración desactivada,
+sesiones y caché en archivos y cola síncrona. PHP debe ejecutarse como el
+usuario propietario. En Plesk, si `VPS_DIR` termina en `httpdocs`, configura
+la raíz pública del dominio en `httpdocs/current/public`.
 
-Conserva `APP_KEY`, `CMS_INSTALLATION_ID`, claves OAuth, `.env`, `storage` y medios
-entre releases. Antes de completar `/install`, usa `CACHE_STORE=file`,
-`SESSION_DRIVER=file` y `QUEUE_CONNECTION=sync`. Los workers y el scheduler se
+Para abrir `/install`, consulta el código en una terminal privada del VPS con
+`grep '^CMS_INSTALL_TOKEN=' /ruta/absoluta/de/la/web/.env`. El asistente
+configura MySQL. Conserva el archivo en las copias de seguridad junto con
+`storage` y los medios. Cada despliegue reutiliza el archivo existente. Si se
+pierde después de activar una release, restaura la copia con su clave original.
+Los workers y el scheduler se
 configuran en el servidor según los módulos realmente usados.
 
 ## Configurar GitHub

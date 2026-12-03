@@ -16,6 +16,8 @@ npm run build
 mkdir -p bootstrap/cache
 rm -f bootstrap/cache/*.php bootstrap/cache/*.json
 printf '%s\n' "$GITHUB_SHA" > DEPLOYMENT_ID
+printf 'CMS_THEME=%s\nCMS_BRAND=%s\nCMS_MODULES=%s\nCMS_BLOCK_PACKAGES=%s\n' \
+  "$CMS_THEME" "$CMS_BRAND" "$CMS_MODULES" "$CMS_BLOCK_PACKAGES" > DEPLOYMENT_COMPOSITION
 tar -czf "$artifact" --exclude=.git --exclude=.github --exclude=.build --exclude=node_modules \
   --exclude=tests --exclude=docker --exclude=storage --exclude=public/storage --exclude=public/uploads \
   --exclude='.env' --exclude='.env.*' --exclude=auth.json --exclude=.npmrc --exclude=.netrc \

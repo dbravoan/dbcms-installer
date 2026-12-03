@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- El primer despliegue SSH crea el entorno de producción y el código de instalación en el VPS. Las releases posteriores reutilizan el archivo.
+
 ## 0.2.4
 
 - Comprueba versiones y referencias contra el mismo índice de distribución que utiliza Composer para reconocer tags recién publicados.
