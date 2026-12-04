@@ -60,10 +60,9 @@ Selecciona **Instalación Limpia (Solo Estructura)** y pulsa **Iniciar Aprovisio
 ![Modo de instalación limpia seleccionado](how-to-start/04-instalacion-limpia.png)
 
 Cuando aparezca **Aprovisionamiento finalizado con éxito**, pulsa
-**Siguiente: Administrador**. Si el asistente vuelve a pedir acceso,
+**Continuar con la configuración del sitio**. Si el asistente vuelve a pedir acceso,
 [vuelve a introducir el mismo código y retoma la instalación](../README.md#recupera-el-acceso-al-asistente).
 
-![Aprovisionamiento completado y enlace para continuar](how-to-start/05-aprovisionamiento-completo.png)
 
 ## 5. Configura el sitio, la cuenta y la privacidad
 
@@ -78,9 +77,8 @@ ruta del panel para que el inicio de sesión quede en `/admin/login`. Pulsa
 
 ### Administrador
 
-Introduce el nombre y el correo de la persona administradora. Escribe y confirma su contraseña, guárdala en un gestor de contraseñas y pulsa **Continuar**.
+Introduce el nombre y el correo de la persona administradora. Pulsa **Continuar**. El asistente pide la contraseña al finalizar.
 
-![Formulario de la cuenta administradora antes de escribir la contraseña](how-to-start/07-administrador.png)
 
 ### Titular
 
@@ -93,13 +91,11 @@ en el README. Pulsa **Continuar**.
 
 ### Privacidad
 
-Indica el proveedor y país de alojamiento. Describe los tratamientos que usa tu sitio, incluidos `core`, `forms` y `executions`. Para cada uno, indica la finalidad, la base jurídica, los datos, la conservación, los destinatarios y las transferencias que correspondan. Las capturas muestran datos de ejemplo.
+Indica el proveedor y el país de alojamiento. Si un proveedor de correo recibe los mensajes del formulario, añade su nombre. Confirma los destinos y garantías según las condiciones de tus proveedores.
 
-![Alojamiento y primer tratamiento en la pantalla de privacidad](how-to-start/09-privacidad.png)
+El asistente prepara tres tratamientos con los datos del titular. Seguridad y operaciones autorizadas proponen 30 días de conservación y mensajes de contacto propone 90. Puedes cambiar cada plazo y abrir **Personalizar** para ajustar los textos. El mismo plazo alimenta el aviso público y la conservación automática.
 
-Marca la casilla de revisión y pulsa **Finalizar instalación**.
-
-![Confirmación de revisión y botón para finalizar la instalación](how-to-start/10-revision-final.png)
+Puedes ir a cualquiera de las cuatro pestañas desde la barra. Cuando aparezca **Guardado**, puedes cerrar el navegador. Al volver a `/install` con el código se abre la última pestaña. Escribe y confirma la contraseña, revisa los datos y pulsa **Finalizar instalación**. Si falta algún dato, usa su enlace para corregirlo.
 
 ## 6. Comprueba el primer acceso al panel
 

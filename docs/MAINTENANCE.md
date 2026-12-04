@@ -41,7 +41,7 @@ procesos simulados no sustituyen esa comprobación.
 
 ## Dependencias
 
-La línea `0.2` utiliza Core `~0.0.5`, PHP 8.4, Laravel 13 y Node 22.12 o posterior. El esqueleto
+La línea `0.2` utiliza Core `~0.0.6`, PHP 8.4, Laravel 13 y Node 22.12 o posterior. El esqueleto
 Laravel está fijado en `ProjectCreator::LARAVEL_VERSION`. Cambiarlo requiere comprobar
 el resultado real de `cms:setup`, Vite, el asistente y Sail. Composer conserva el
 lockfile de la aplicación generada.

@@ -54,7 +54,7 @@ Installer para obtener su entorno `tools`. Dentro del contenedor se ejecutan
 PHP, Composer y Node durante la creación de la web. [Laravel Sail](https://laravel.com/framework/docs/sail)
 
 ```bash
-git clone --branch v0.2.6 --depth 1 https://github.com/dbravoan/dbcms-installer.git
+git clone --branch v0.2.7 --depth 1 https://github.com/dbravoan/dbcms-installer.git
 cd dbcms-installer
 docker compose build tools
 docker compose run --rm -T --user "$(id -u):$(id -g)" -e HOME=/tmp \
@@ -97,8 +97,8 @@ y los pasos de arranque y recuperación del README generado en tu web.
    antes de continuar.
 5. **Sitio, administrador, titular y privacidad.** Indica el nombre y la URL que
    usas para abrir la web, elige la ruta del panel y crea la cuenta administradora.
-   Completa los datos del titular, el alojamiento y los tratamientos requeridos
-   `core`, `forms` y `executions` con sus plazos de conservación.
+   Completa el titular y los proveedores. Revisa las tres propuestas de privacidad
+   y sus plazos. Introduce la contraseña al finalizar.
 6. **Primer acceso.** Abre la portada en `/` y entra al panel con la cuenta
    administradora. Con la ruta predeterminada, el acceso es `/admin/login`.
 
@@ -111,9 +111,13 @@ vuelva a mostrar la URL y recarga el paso del asistente.
 
 ### Recupera el acceso al asistente
 
-Si pierdes la sesión, abre de nuevo el paso donde te quedaste e introduce el
-mismo código. Para reintentar el aprovisionamiento abre `/install/migrate`.
-Si ya terminó, abre `/install/admin` para crear la cuenta administradora.
+Abre `/install` e introduce el mismo código. Si la base ya está preparada,
+Configuración se abre directamente. Puedes consultar los pasos anteriores desde la barra.
+Las cuatro pestañas de configuración guardan un borrador privado en el servidor.
+Espera a que aparezca **Guardado** antes de cerrar. Al volver desde `/install/migrate`
+se recuperan la pestaña y los datos. En instalaciones iniciadas con una versión
+anterior se comprueba la base existente. Los campos que aquella versión aún no
+había guardado deben rellenarse una vez.
 Al completar la instalación, Core retira el código y cierra el asistente.
 
 ### Origen de las dependencias

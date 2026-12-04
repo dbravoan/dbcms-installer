@@ -30,7 +30,7 @@ Los paquetes oficiales de dbCMS se instalan desde Packagist. Comprueba el lock c
 {{START_COMMAND}}
 ```
 
-Abre `/install` en la dirección del servidor. Usa el código `CMS_INSTALL_TOKEN` de tu `.env`. Si se interrumpe la instalación, vuelve al mismo paso e introduce el mismo código. El asistente conecta MySQL, prepara las tablas y registra el sitio, el administrador y los datos legales. Su confirmación enlaza la portada y el panel de ese entorno.
+Abre `/install` en la dirección del servidor. Usa el código `CMS_INSTALL_TOKEN` de tu `.env`. Si se interrumpe la instalación, abre `/install` e introduce el mismo código. Si la base está preparada, se abre Configuración en la última pestaña guardada. Puedes cambiar de pestaña y cerrar el navegador cuando aparezca **Guardado**. El asistente conecta MySQL, prepara las tablas y registra el sitio, el administrador y los datos legales. Su confirmación enlaza la portada y el panel de ese entorno.
 
 [Recorrido del asistente con capturas](https://github.com/dbravoan/dbcms-installer/blob/main/docs/HOW_TO_START.md) · [Recuperar el acceso al asistente](https://github.com/dbravoan/dbcms-installer#recupera-el-acceso-al-asistente)
 

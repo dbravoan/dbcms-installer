@@ -37,7 +37,7 @@ final readonly class Selection
         }
 
         $packages = $abbreviations = [];
-        $requirements = ['dbravoan/dbcms-core' => '~0.0.5'];
+        $requirements = ['dbravoan/dbcms-core' => '~0.0.6'];
         foreach ($options as $option => $values) {
             foreach ($values as $value) {
                 foreach (explode(',', $value) as $entry) {

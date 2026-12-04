@@ -6,7 +6,7 @@ use DbCms\Installer\Selection;
 
 it('asks Composer for Core and delegates the default composition to Core', function (): void {
     $selection = new Selection;
-    expect($selection->requirements)->toBe(['dbravoan/dbcms-core:~0.0.5'])->and($selection->packages)->toBeEmpty();
+    expect($selection->requirements)->toBe(['dbravoan/dbcms-core:~0.0.6'])->and($selection->packages)->toBeEmpty();
 });
 
 it('combines comma lists and repeated options in order across all selectors', function (): void {
@@ -19,7 +19,7 @@ it('combines comma lists and repeated options in order across all selectors', fu
     ]);
 
     expect($selection->requirements)->toBe([
-        'dbravoan/dbcms-core:~0.0.5',
+        'dbravoan/dbcms-core:~0.0.6',
         'dbravoan/dbcms-theme-db-editorial', 'acme/theme:^2', 'dbravoan/dbcms-theme-db-cyber',
         'dbravoan/dbcms-admin-theme-termocms', 'acme/admin',
         'dbravoan/dbcms-module-blog:>=0.0.1 <0.1', 'dbravoan/dbcms-module-gallery',
@@ -34,7 +34,7 @@ it('combines comma lists and repeated options in order across all selectors', fu
 
 it('preserves the explicit restriction without duplicating package arguments', function (): void {
     expect((new Selection(['module' => ['blog,blog:~0.0.1'], 'package' => ['dbravoan/dbcms-module-blog:~0.0.1']]))->requirements)
-        ->toBe(['dbravoan/dbcms-core:~0.0.5', 'dbravoan/dbcms-module-blog:~0.0.1']);
+        ->toBe(['dbravoan/dbcms-core:~0.0.6', 'dbravoan/dbcms-module-blog:~0.0.1']);
     expect(fn () => new Selection(['module' => ['blog:^1'], 'package' => ['dbravoan/dbcms-module-blog:^2']]))
         ->toThrow(InvalidArgumentException::class, 'otra restricción');
 });

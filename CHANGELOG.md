@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+
+- Las webs nuevas requieren Core 0.0.6. La guía explica cómo recuperar el borrador privado de configuración y revisar los tres tratamientos propuestos.
+
 ## 0.2.6
 
 - Las nuevas webs usan Core con recuperación de la instalación desde el navegador. El despliegue permite actualizar el código entre el aprovisionamiento de MySQL y el alta del administrador.

@@ -104,7 +104,7 @@ it('installs the fallback named by Core and resolves the composition again', fun
     $commands = array_column($this->runner->calls, 'command');
     $requires = array_values(array_filter($commands, fn (array $command): bool => $command[1] === 'require'));
     expect($requires)->toHaveCount(2)
-        ->and($requires[0])->toContain('dbravoan/dbcms-core:~0.0.5')->not->toContain('community/default')
+        ->and($requires[0])->toContain('dbravoan/dbcms-core:~0.0.6')->not->toContain('community/default')
         ->and($requires[1])->toContain('community/default');
     expect(array_filter($commands, fn (array $command): bool => in_array('--resolve-packages={}', $command, true)))->toHaveCount(2);
 });
