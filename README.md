@@ -116,7 +116,7 @@ mismo código. Para reintentar el aprovisionamiento abre `/install/migrate`.
 Si ya terminó, abre `/install/admin` para crear la cuenta administradora.
 Al completar la instalación, Core retira el código y cierra el asistente.
 
-## Origen de las dependencias
+### Origen de las dependencias
 
 Los paquetes oficiales de dbCMS se instalan desde Packagist. Comprueba el lock con `php tools/verify-composer-origins.php` desde la raíz de la web. Las personalizaciones pertenecen a la aplicación. Un módulo propio puede usar una ruta Composer relativa dentro del repositorio si se versionan todos sus archivos y se configura `options.symlink` a `false` para el despliegue. Antes de publicar, prueba `composer install` y la compilación desde un checkout limpio.
 

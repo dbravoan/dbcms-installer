@@ -78,6 +78,11 @@ Para dependencias privadas puedes aportar el secret `COMPOSER_AUTH`.
 Versiona `composer.lock`, `package-lock.json`, `.env.example` y los archivos
 generados. Revisa y prueba la web antes de integrar en `main`.
 
+Para corregir un paquete compartido, publica la versión en Packagist desde su
+repositorio, actualiza el `composer.lock` de la web y sube el cambio a Git.
+GitHub Actions despliega ese commit. Este flujo también permite actualizar una
+web mientras el asistente de instalación está abierto.
+
 El workflow ejecuta `composer install --no-dev` y `npm ci`, compila los recursos y
 transfiere un artefacto sin `.env`, datos, cachés ni herramientas de desarrollo.
 No necesita Composer o Node en producción. Verifica la huella SSH antes de enviar.
