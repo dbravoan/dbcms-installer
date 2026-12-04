@@ -4,7 +4,7 @@ Creado por [David Bravo](https://davidbravo.com.es) con amor e inteligencia arti
 
 `dbcms new` crea una aplicación Laravel en un directorio nuevo, descarga Core y
 los paquetes elegidos con Composer, prepara dbCMS mediante `cms:setup` y compila
-los recursos. El asistente `/install` se abre con un código de un solo uso.
+los recursos. El asistente `/install` se abre con un código válido hasta completar la instalación.
 Después conecta MySQL, ejecuta las migraciones, instala y activa los módulos
 seleccionados y crea la cuenta administradora.
 
@@ -54,7 +54,7 @@ Installer para obtener su entorno `tools`. Dentro del contenedor se ejecutan
 PHP, Composer y Node durante la creación de la web. [Laravel Sail](https://laravel.com/framework/docs/sail)
 
 ```bash
-git clone --branch v0.2.5 --depth 1 https://github.com/dbravoan/dbcms-installer.git
+git clone --branch v0.2.6 --depth 1 https://github.com/dbravoan/dbcms-installer.git
 cd dbcms-installer
 docker compose build tools
 docker compose run --rm -T --user "$(id -u):$(id -g)" -e HOME=/tmp \
@@ -83,7 +83,7 @@ y los pasos de arranque y recuperación del README generado en tu web.
 
 1. **Acceso.** Abre `/install`, introduce el valor de `CMS_INSTALL_TOKEN` del
    `.env` de la web y pulsa **Abrir el asistente**. `cms:setup` genera el código
-   al crear la aplicación. Cada código autoriza una sesión del navegador. Usa
+   al crear la aplicación. Conserva el código hasta crear la cuenta administradora. Usa
    HTTPS si accedes en remoto y guarda el código fuera de Git.
 2. **Requisitos.** Revisa las comprobaciones de PHP y los permisos de escritura.
 3. **Base de datos.** Introduce el host, puerto, nombre de la base, usuario y
@@ -111,22 +111,12 @@ vuelva a mostrar la URL y recarga el paso del asistente.
 
 ### Recupera el acceso al asistente
 
-Si pierdes la sesión o el asistente vuelve a pedir acceso tras el aprovisionamiento,
-genera un código nuevo con PHP. En un proyecto Sail, ejecuta el segundo comando
-desde la raíz de la web con Sail arrancado.
+Si pierdes la sesión, abre de nuevo el paso donde te quedaste e introduce el
+mismo código. Para reintentar el aprovisionamiento abre `/install/migrate`.
+Si ya terminó, abre `/install/admin` para crear la cuenta administradora.
+Al completar la instalación, Core retira el código y cierra el asistente.
 
-```bash
-# PHP local
-php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
-# Sail
-./vendor/bin/sail php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'
-```
-
-Sustituye `CMS_INSTALL_TOKEN` en el `.env` de esa web. Abre `/install` e
-introduce el código nuevo. Si el aprovisionamiento ya terminó, retoma en
-`/install/admin` para configurar el sitio y crear la cuenta administradora.
-
-### Origen de las dependencias
+## Origen de las dependencias
 
 Los paquetes oficiales de dbCMS se instalan desde Packagist. Comprueba el lock con `php tools/verify-composer-origins.php` desde la raíz de la web. Las personalizaciones pertenecen a la aplicación. Un módulo propio puede usar una ruta Composer relativa dentro del repositorio si se versionan todos sus archivos y se configura `options.symlink` a `false` para el despliegue. Antes de publicar, prueba `composer install` y la compilación desde un checkout limpio.
 

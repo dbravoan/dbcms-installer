@@ -37,7 +37,7 @@ El workflow se activa cuando configuras los secretos y `DEPLOY_ENABLED=true`.
 
 Ve a `/install`. La cabecera muestra **>_dbcms**. Copia el valor de
 `CMS_INSTALL_TOKEN` del `.env` del sitio y pulsa **Abrir el asistente**.
-El código se puede usar una vez y autoriza esa sesión del navegador.
+Guarda el código hasta terminar la instalación. Puedes volver a introducirlo si pierdes la sesión.
 
 ![Acceso al asistente con el campo del código vacío](how-to-start/01-acceso.png)
 
@@ -61,7 +61,7 @@ Selecciona **Instalación Limpia (Solo Estructura)** y pulsa **Iniciar Aprovisio
 
 Cuando aparezca **Aprovisionamiento finalizado con éxito**, pulsa
 **Siguiente: Administrador**. Si el asistente vuelve a pedir acceso,
-[genera otro código y retoma la instalación](../README.md#recupera-el-acceso-al-asistente).
+[vuelve a introducir el mismo código y retoma la instalación](../README.md#recupera-el-acceso-al-asistente).
 
 ![Aprovisionamiento completado y enlace para continuar](how-to-start/05-aprovisionamiento-completo.png)
 

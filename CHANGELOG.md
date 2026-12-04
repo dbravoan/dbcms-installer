@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- Las nuevas webs usan Core con recuperación de la instalación desde el navegador. El despliegue permite actualizar el código entre el aprovisionamiento de MySQL y el alta del administrador.
+
 ## 0.2.5
 
 - El primer despliegue SSH crea el entorno de producción y el código de instalación en el VPS. Las releases posteriores reutilizan el archivo.

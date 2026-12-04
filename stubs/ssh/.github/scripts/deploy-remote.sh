@@ -120,7 +120,7 @@ cd "$release_dir"
 "$php_binary" artisan package:discover --no-interaction
 installed=false
 [[ ! -f $app_dir/storage/installed ]] || installed=true
-if [[ $installed == false ]]; then
+if [[ $installed == false && -z $previous ]]; then
   # shellcheck disable=SC2016
   "$php_binary" -r '
 $env = file_get_contents($argv[1]);

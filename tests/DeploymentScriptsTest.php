@@ -159,6 +159,20 @@ it('rejects a redirect away from the installation wizard', function (): void {
         ->and($result->getErrorOutput())->toContain('asistente de instalación');
 });
 
+it('redeploys an open wizard after provisioning switched its cache and queue to the database', function (): void {
+    ($this->pack)();
+    expect(runDeployment($this)->isSuccessful())->toBeTrue();
+    $envPath = $this->site.'/.env';
+    $env = str_replace(['CACHE_STORE=file', 'QUEUE_CONNECTION=sync'], ['CACHE_STORE=database', 'QUEUE_CONNECTION=database'], file_get_contents($envPath));
+    file_put_contents($envPath, $env);
+    $this->release = 'release-'.$this->sha.'-2-1';
+    ($this->pack)();
+    $result = runDeployment($this);
+    expect($result->isSuccessful())->toBeTrue($result->getErrorOutput())
+        ->and(file_get_contents($envPath))->toBe($env)
+        ->and(file_get_contents($this->root.'/commands'))->not->toContain('migrate');
+});
+
 it('updates an installed application in maintenance and keeps its data and previous code', function (): void {
     $previous = installPreviousDeployment($this);
     ($this->pack)();
